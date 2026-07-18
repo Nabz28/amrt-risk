@@ -41,7 +41,7 @@
   function num(v,d){ return Number(v).toLocaleString("id-ID",{maximumFractionDigits:d==null?0:d,minimumFractionDigits:d==null?0:d}); }
 
   // shared ECharts base fragments
-  function grid(o){ return Object.assign({left:56,right:22,top:44,bottom:40,containLabel:true},o||{}); }
+  function grid(o){ return Object.assign({left:56,right:22,top:64,bottom:40,containLabel:true},o||{}); }
   function axisText(){ return {color:C.GRAY_DK,fontFamily:FONT,fontSize:11.5}; }
   function base(title, sub){
     return {
@@ -52,7 +52,7 @@
         subtextStyle:{color:C.GRAY,fontSize:11,fontFamily:FONT}} : undefined,
       tooltip:{ backgroundColor:C.NAVY, borderColor:C.NAVY, textStyle:{color:"#fff",fontFamily:FONT,fontSize:12},
         confine:true, axisPointer:{lineStyle:{color:C.BLUE_LT}, crossStyle:{color:C.BLUE_LT}} },
-      legend:{ top:6, right:0, itemWidth:12, itemHeight:9, textStyle:{color:C.GRAY_DK,fontSize:11,fontFamily:FONT} },
+      legend:{ top:44, right:0, itemWidth:12, itemHeight:9, textStyle:{color:C.GRAY_DK,fontSize:11,fontFamily:FONT} },
     };
   }
   function catAxis(data,name){ return {type:"category",data,name:name||"",nameLocation:"middle",nameGap:26,

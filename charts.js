@@ -9,7 +9,7 @@
   function priceCtx() {
     const p = R.pricectx;
     return Object.assign(T.base("Harga AMRT vs IHSG (rebased)", "5 tahun, mingguan · Sumber: Yahoo Finance"), {
-      grid: T.grid({ top: 46 }),
+      grid: T.grid({ top: 64 }),
       legend: { top: 6, right: 0, data: ["AMRT (Rp)", "IHSG (rebased)"], textStyle:{fontSize:11,color:C.GRAY_DK} },
       xAxis: T.catAxis(p.dates),
       yAxis: T.valAxis("", (v) => nm(v)),
@@ -27,8 +27,8 @@
     const v = R.vol;
     const lr = v.lr;
     return Object.assign(T.base("Volatilitas AMRT (annualized)", "GARCH(1,1)-t conditional vs realized 63-hari · 3 tahun"), {
-      grid: T.grid({ top: 46 }),
-      legend:{ top:6, right:0, data:["GARCH conditional","Realized 63d","Long-run anchor"], textStyle:{fontSize:11,color:C.GRAY_DK} },
+      grid: T.grid({ top: 64 }),
+      legend:{ top:44, right:0, data:["GARCH conditional","Realized 63d","Long-run anchor"], textStyle:{fontSize:11,color:C.GRAY_DK} },
       xAxis: T.catAxis(v.cond.dates),
       yAxis: T.valAxis("", (x)=> (x*100).toFixed(0)+"%"),
       tooltip:{ trigger:"axis", backgroundColor:C.NAVY, textStyle:{color:"#fff",fontSize:12},
@@ -51,8 +51,8 @@
     const var95 = v.var.find(x=>x.conf===0.95), var99 = v.var.find(x=>x.conf===0.99);
     const barData = h.centers.map((c,i)=>[c, h.counts[i]]);
     return Object.assign(T.base("Distribusi return harian AMRT", "10 tahun · Normal vs Student-t(fat tail) · penanda VaR"), {
-      grid: T.grid({ top: 46 }),
-      legend:{ top:6, right:0, data:["Frekuensi","Normal","Student-t"], textStyle:{fontSize:11,color:C.GRAY_DK} },
+      grid: T.grid({ top: 64 }),
+      legend:{ top:44, right:0, data:["Frekuensi","Normal","Student-t"], textStyle:{fontSize:11,color:C.GRAY_DK} },
       xAxis:{ type:"value", min:-15, max:15, name:"return harian (%)", nameLocation:"middle", nameGap:24,
         nameTextStyle:{color:C.GRAY,fontSize:11}, axisLabel:T.axisText(), splitLine:{show:false},
         axisLine:{lineStyle:{color:C.HAIR}} },
@@ -84,7 +84,7 @@
       { n:"ACES · β market", v:m.peers.ACES.b, t:null, c:C.BLUE_LT },
     ];
     return Object.assign(T.base("Faktor beta empiris", "OLS + Newey-West HAC · "+m.sample), {
-      grid: T.grid({ top: 46, bottom: 54 }),
+      grid: T.grid({ top: 64, bottom: 54 }),
       xAxis: T.catAxis(rows.map(r=>r.n)),
       yAxis: T.valAxis("beta"),
       tooltip:{ trigger:"item", backgroundColor:C.NAVY, textStyle:{color:"#fff",fontSize:12},
@@ -101,7 +101,7 @@
     const s = R.macro.scen, P0 = R.meta.price, base = R.meta.tp.base;
     const ramp = [C.BLUE, C.BLUE_MID, C.RED_LT, C.RED];
     return Object.assign(T.base("Skenario stres makro AMRT", "Harga market-implied (β pasar + de-rating) · 12 bulan"), {
-      grid: T.grid({ top: 46, bottom: 34 }),
+      grid: T.grid({ top: 64, bottom: 34 }),
       xAxis: T.catAxis(s.map(x=>x.name.replace("\n"," "))),
       yAxis: T.valAxis("harga (Rp)", (v)=>nm(v)),
       tooltip:{ trigger:"item", backgroundColor:C.NAVY, textStyle:{color:"#fff",fontSize:12},
@@ -125,7 +125,7 @@
     g.forEach((r,ri)=> r.cells.forEach((c,ci)=> data.push([ci, ri, +(c.drag*100).toFixed(2), c.tp])));
     const maxD = Math.max(...data.map(d=>d[2]));
     return Object.assign(T.base("Kopdes Merah Putih · grid kanibalisasi", "Rollout unit × diversi trafik → % pendapatan hilang"), {
-      grid: { left:120, right:24, top:46, bottom:52, containLabel:true },
+      grid: { left:120, right:24, top:64, bottom:52, containLabel:true },
       xAxis:{ type:"category", data:cols, name:"diversi per gerai overlap", nameLocation:"middle", nameGap:30,
         nameTextStyle:{color:C.GRAY,fontSize:11}, axisLabel:T.axisText(), splitArea:{show:true}, axisLine:{lineStyle:{color:C.HAIR}} },
       yAxis:{ type:"category", data:rows, axisLabel:T.axisText(), splitArea:{show:true}, axisLine:{lineStyle:{color:C.HAIR}} },
@@ -144,7 +144,7 @@
     const mc = R.kopdes.mc, h = mc.hist;
     const bar = h.centers.map((c,i)=>[c,h.counts[i]]);
     return Object.assign(T.base("Kopdes · Monte Carlo dampak TP", "60k simulasi · parameter tak pasti (exposure, overlap, diversi)"), {
-      grid: T.grid({ top: 46 }),
+      grid: T.grid({ top: 64 }),
       xAxis:{ type:"value", name:"dampak TP (Rp/lembar)", nameLocation:"middle", nameGap:24,
         nameTextStyle:{color:C.GRAY,fontSize:11}, axisLabel:T.axisText(), splitLine:{show:false}, axisLine:{lineStyle:{color:C.HAIR}} },
       yAxis: T.valAxis("frekuensi"),
@@ -163,8 +163,8 @@
     const x = f.days.map(d=> Math.round(d/21));  // trading days -> months
     const diff = (a,b)=> a.map((v,i)=> +(v-b[i]).toFixed(1));
     return Object.assign(T.base("Monte Carlo harga AMRT · 12 bulan", "GARCH-t (variance-targeted), "+ (mc.NP/1000)+"k lintasan · drift dinolkan (isolasi risiko)"), {
-      grid: T.grid({ top: 46 }),
-      legend:{ top:6, right:0, data:["Median","5–95%","25–75%"], textStyle:{fontSize:11,color:C.GRAY_DK} },
+      grid: T.grid({ top: 64 }),
+      legend:{ top:44, right:0, data:["Median","5–95%","25–75%"], textStyle:{fontSize:11,color:C.GRAY_DK} },
       xAxis:{ type:"category", data:x, name:"bulan", nameLocation:"middle", nameGap:24,
         nameTextStyle:{color:C.GRAY,fontSize:11}, axisLabel:Object.assign(T.axisText(),{interval:9}), axisLine:{lineStyle:{color:C.HAIR}} },
       yAxis: T.valAxis("harga (Rp)", (v)=>nm(v)),
@@ -192,7 +192,7 @@
       itemStyle:{ color: c<tp.worst? T.alpha(C.RED,0.75) : c<tp.base? T.alpha(C.RED_LT,0.6) :
         c<P0? T.alpha(C.BLUE_PALE,0.85) : T.alpha(C.BLUE,0.6) } }));
     return Object.assign(T.base("Distribusi harga 12 bulan (terminal)", "Prob. di bawah TP base = "+(mc.term.p_below_base*100).toFixed(0)+"% · prob. rugi = "+(mc.term.p_loss*100).toFixed(0)+"%"), {
-      grid: T.grid({ top: 46 }),
+      grid: T.grid({ top: 64 }),
       xAxis:{ type:"value", name:"harga terminal (Rp)", nameLocation:"middle", nameGap:24, min:400, max:3000,
         nameTextStyle:{color:C.GRAY,fontSize:11}, axisLabel:Object.assign(T.axisText(),{formatter:(v)=>nm(v)}),
         splitLine:{show:false}, axisLine:{lineStyle:{color:C.HAIR}} },
@@ -214,7 +214,7 @@
     const down = s.tornado.map(t=> +(Math.min(t.low,t.high)-base).toFixed(0));
     const up   = s.tornado.map(t=> +(Math.max(t.low,t.high)-base).toFixed(0));
     return Object.assign(T.base("Sensitivitas valuasi · tornado", "ΔTarget price (Rp) dari base "+rp(base)+" per pergerakan driver"), {
-      grid:{ left:8, right:24, top:46, bottom:34, containLabel:true },
+      grid:{ left:8, right:24, top:64, bottom:34, containLabel:true },
       xAxis:{ type:"value", name:"Δ TP (Rp)", nameLocation:"middle", nameGap:24, nameTextStyle:{color:C.GRAY,fontSize:11},
         axisLabel:Object.assign(T.axisText(),{formatter:(v)=> (v>0?"+":"")+v}), splitLine:{lineStyle:{color:C.GRID,type:"dashed"}}, axisLine:{show:false} },
       yAxis:{ type:"category", data:drivers, axisLabel:T.axisText(), axisLine:{lineStyle:{color:C.HAIR}}, axisTick:{show:false} },
@@ -233,7 +233,7 @@
     const m = R.matrix;
     const catColor = { Structural:C.RED, Operating:C.BLUE, Capital:C.BLUE_LT, Macro:C.NAVY, Policy:C.BLUE_MID };
     return Object.assign(T.base("Matriks risiko AMRT (R1–R5)", "Likelihood × Severity · ukuran = materialitas"), {
-      grid:{ left:52, right:26, top:46, bottom:44, containLabel:true },
+      grid:{ left:52, right:26, top:64, bottom:44, containLabel:true },
       xAxis:{ type:"value", name:"Likelihood", min:1, max:5, nameLocation:"middle", nameGap:26,
         nameTextStyle:{color:C.GRAY,fontSize:11}, axisLabel:T.axisText(), splitLine:{lineStyle:{color:C.GRID}}, axisLine:{lineStyle:{color:C.HAIR}} },
       yAxis:{ type:"value", name:"Severity", min:1, max:5, nameLocation:"middle", nameGap:30,
