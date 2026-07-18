@@ -1,0 +1,345 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>AMRT · Investment Risk — Renaissance Whales</title>
+<meta name="description" content="Pemodelan risiko empiris AMRT (PT Sumber Alfaria Trijaya Tbk): GARCH-t VaR, beta makro, skenario stres, Kopdes Merah Putih, dan Monte Carlo harga 12 bulan." />
+<style>
+  :root{
+    --navy:#102038; --navy2:#0e2841; --navy3:#0e1d3a; --ink:#0b1626;
+    --blue:#1c65fb; --blue-bright:#043efd; --blue-lt:#6f9bff; --blue-pale:#a9c4ff;
+    --ground:#f6faff; --ground2:#e6ecff; --ground3:#e1eeff;
+    --red:#c00000; --green:#1f8a5b; --grid:#dde5f4; --hair:#c9d6ee;
+    --gray:#5b6b86; --gray-lt:#8a9ab5; --white:#fff;
+    --serif:"Georgia","Times New Roman",serif;
+    --sans:"Inter","Segoe UI",system-ui,Arial,sans-serif;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;font-family:var(--sans);color:var(--ink);background:var(--ground);
+    -webkit-font-smoothing:antialiased;line-height:1.55}
+  a{color:inherit}
+  .wrap{max-width:1200px;margin:0 auto;padding:0 22px}
+
+  /* ---------- banner ---------- */
+  header.banner{background:linear-gradient(135deg,var(--navy) 0%,var(--navy2) 55%,var(--navy3) 100%);
+    color:#fff;border-bottom:3px solid var(--blue-bright)}
+  .banner .wrap{padding:26px 22px 22px}
+  .crumb{font-size:12px;letter-spacing:2.5px;text-transform:uppercase;color:var(--blue-pale);font-weight:700}
+  .banner h1{font-family:var(--serif);font-weight:700;font-size:clamp(30px,5vw,52px);margin:6px 0 2px;
+    letter-spacing:.5px;line-height:1.02}
+  .banner h1 span{color:var(--blue-lt)}
+  .banner .sub{color:#c8d6f2;font-size:14px;margin-bottom:16px}
+  .selline{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+  .pill{display:inline-flex;align-items:center;gap:6px;font-weight:700;font-size:13px;letter-spacing:.6px;
+    border-radius:6px;padding:5px 12px}
+  .pill.sell{background:var(--red);color:#fff}
+  .pill.q{background:rgba(255,255,255,.08);color:#dfe8fb;border:1px solid rgba(255,255,255,.16)}
+  .pill.q b{color:#fff}
+  nav.figs{background:var(--navy3);border-bottom:1px solid rgba(255,255,255,.08);position:sticky;top:0;z-index:40}
+  nav.figs .wrap{display:flex;gap:2px;overflow-x:auto;padding:0 22px}
+  nav.figs a{flex:none;color:#b7c6e6;text-decoration:none;font-size:12.5px;font-weight:600;padding:11px 13px;
+    border-bottom:2px solid transparent;white-space:nowrap}
+  nav.figs a:hover{color:#fff;border-bottom-color:var(--blue-bright)}
+
+  /* ---------- exec tiles ---------- */
+  .exec{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:1px;background:var(--hair);
+    border:1px solid var(--hair);border-radius:12px;overflow:hidden;margin:22px 0 6px}
+  .tile{background:var(--white);padding:13px 15px}
+  .tile .k{font-size:10.5px;letter-spacing:.5px;text-transform:uppercase;color:var(--gray);font-weight:700}
+  .tile .v{font-family:var(--serif);font-size:23px;font-weight:700;color:var(--navy);margin-top:3px;line-height:1.1}
+  .tile .v.neg{color:var(--red)} .tile .v.pos{color:var(--green)}
+  .tile .s{font-size:11px;color:var(--gray-lt);margin-top:1px}
+
+  /* ---------- sections ---------- */
+  section.fig{padding:30px 0 8px;border-top:1px solid var(--grid);margin-top:22px}
+  section.fig:first-of-type{border-top:none}
+  .kicker{font-size:11.5px;letter-spacing:2px;text-transform:uppercase;color:var(--blue-bright);font-weight:800}
+  h2{font-family:var(--serif);color:var(--navy);font-size:clamp(21px,2.6vw,28px);margin:5px 0 2px;font-weight:700}
+  .lede{color:var(--gray);font-size:14px;max-width:70ch;margin:0 0 4px}
+  .narr{max-width:74ch;font-size:14.5px;color:#25324a;margin:14px 0}
+  .narr b{color:var(--navy)}
+  .risks{display:grid;gap:9px;margin:16px 0 8px}
+  .risks p{margin:0;font-size:13.5px;color:#25324a;background:var(--white);border:1px solid var(--hair);
+    border-left:3px solid var(--blue-bright);border-radius:8px;padding:11px 14px;max-width:none}
+  .risks b{color:var(--navy)}
+  .tag-fig{display:inline-block;font-size:11px;font-weight:700;color:var(--blue);background:var(--ground2);
+    border-radius:5px;padding:2px 8px;margin-bottom:8px}
+
+  /* ---------- chart cards ---------- */
+  .grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(430px,1fr));gap:20px;margin:12px 0 6px;align-items:start}
+  .card{background:var(--white);border:1px solid var(--hair);border-radius:12px;
+    box-shadow:0 6px 20px rgba(16,32,56,.06);padding:14px 15px 12px}
+  .chart-wrap{position:relative;width:640px;height:360px;min-width:300px;min-height:220px;max-width:100%;
+    resize:both;overflow:hidden;border:1px dashed transparent;border-radius:8px}
+  .chart-wrap:hover{border-color:var(--blue-pale)}
+  .chart-wrap::after{content:"";position:absolute;right:2px;bottom:2px;width:13px;height:13px;
+    border-right:2px solid var(--blue-lt);border-bottom:2px solid var(--blue-lt);opacity:.7;pointer-events:none}
+  .chart{width:100%;height:100%}
+  .chart-tools{display:flex;flex-wrap:wrap;align-items:center;gap:5px;margin-top:9px;font-size:11.5px;color:var(--gray)}
+  .pchip{font-family:var(--sans);font-size:11.5px;border:1px solid var(--hair);background:#fff;color:var(--navy);
+    border-radius:6px;padding:4px 9px;cursor:pointer}
+  .pchip:hover{background:var(--navy);color:#fff;border-color:var(--navy)}
+  .pchip.png{border-color:var(--blue-bright);color:var(--blue-bright);font-weight:700}
+  .pchip.png:hover{background:var(--blue-bright);color:#fff}
+  .chart-tools input{width:52px;border:1px solid var(--hair);border-radius:5px;padding:4px 6px;font-family:var(--sans)}
+  .tlab{color:var(--gray-lt);font-weight:700} .tsep{width:1px;height:16px;background:var(--hair);margin:0 2px}
+  .cap{font-size:12px;color:var(--gray-lt);margin-top:9px;max-width:68ch}
+  .cap b{color:var(--gray)}
+
+  /* ---------- stat rail + tables ---------- */
+  .rail{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:1px;background:var(--hair);
+    border:1px solid var(--hair);border-radius:10px;overflow:hidden;margin:14px 0}
+  .rail .tile{padding:11px 13px}
+  .rail .tile .v{font-size:19px}
+  .dtable{width:100%;border-collapse:collapse;font-size:13px;margin:8px 0}
+  .dtable th,.dtable td{border:1px solid var(--hair);padding:7px 10px;text-align:right}
+  .dtable thead th{background:var(--navy);color:#fff;font-weight:700;text-align:center;font-size:12px}
+  .dtable tbody th{text-align:left;color:var(--navy);font-weight:600;background:var(--ground)}
+  .dtable tr.es td,.dtable tr.es th{background:#fff4f4;color:var(--red);font-weight:700}
+  .riskreg td{text-align:left} .riskreg th:first-child{text-align:center;width:40px}
+  .riskreg .pill{background:var(--ground2);color:var(--blue);font-size:11px;padding:2px 8px;border-radius:5px}
+  .sdot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;vertical-align:middle;
+    background:color-mix(in srgb, var(--red) calc(var(--f)*100%), var(--blue-lt))}
+  .twt{width:100%;border-collapse:collapse;font-size:12.5px;margin-top:8px}
+  .twt th,.twt td{border:1px solid #fff;padding:7px 8px;text-align:center;font-variant-numeric:tabular-nums}
+  .twt thead th,.twt tbody th{background:var(--navy);color:#fff;font-weight:700}
+  .twt td{font-weight:600}
+
+  /* ---------- footer ---------- */
+  footer{background:var(--navy);color:#c8d6f2;margin-top:40px;padding:26px 0 30px;font-size:12.5px;border-top:3px solid var(--blue-bright)}
+  footer h4{color:#fff;font-family:var(--serif);margin:0 0 8px;font-size:15px}
+  footer .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:22px}
+  footer b{color:#fff}
+  .disc{color:#93a6cc;margin-top:16px;font-size:11.5px;border-top:1px solid rgba(255,255,255,.12);padding-top:12px}
+  @media(max-width:520px){ .chart-wrap{width:100%!important} }
+</style>
+</head>
+<body>
+
+<header class="banner">
+  <div class="wrap">
+    <div class="crumb">Renaissance Whales · Equity Research · Investment Risk</div>
+    <h1>AMRT <span>· Risiko Investasi</span></h1>
+    <div class="sub">PT Sumber Alfaria Trijaya Tbk (IDX:AMRT) · Consumer Non-Cyclicals · 18 Juli 2026 · Pemodelan risiko empiris</div>
+    <div class="selline">
+      <span class="pill sell">REKOMENDASI: SELL</span>
+      <span class="pill q">Harga kini <b data-stat="price">Rp1.335</b></span>
+      <span class="pill q">TP base <b data-stat="tpbase">Rp1.152</b></span>
+      <span class="pill q">Downside <b data-stat="downside">-13,7%</b></span>
+      <span class="pill q">β pasar <b data-stat="betamkt">0,87</b></span>
+      <span class="pill q">Vol 1thn <b data-stat="vol1y">48,9%</b></span>
+    </div>
+  </div>
+</header>
+
+<nav class="figs"><div class="wrap">
+  <a href="#f1">1 · Volatilitas & Risiko Ekor</a>
+  <a href="#f2">2 · Risiko Makro & Stres</a>
+  <a href="#f3">3 · Kopdes Merah Putih</a>
+  <a href="#f4">4 · Monte Carlo Harga</a>
+  <a href="#f5">5 · Sensitivitas Valuasi</a>
+  <a href="#f6">6 · Matriks Risiko</a>
+</div></nav>
+
+<div class="wrap">
+
+  <!-- exec tiles -->
+  <div class="exec">
+    <div class="tile"><div class="k">Rekomendasi</div><div class="v neg" data-stat="rec">SELL</div><div class="s">horizon 12 bulan</div></div>
+    <div class="tile"><div class="k">Downside ke base</div><div class="v neg" data-stat="downside">-13,7%</div><div class="s">dari harga kini</div></div>
+    <div class="tile"><div class="k">Vol realized 1thn</div><div class="v" data-stat="vol1y">48,9%</div><div class="s">~2x staples normal</div></div>
+    <div class="tile"><div class="k">Max drawdown</div><div class="v neg" data-stat="maxdd">-67%</div><div class="s">puncak ke lembah</div></div>
+    <div class="tile"><div class="k">VaR 1thn 95%</div><div class="v neg" data-stat="var1y">44,9%</div><div class="s">Monte Carlo GARCH-t</div></div>
+    <div class="tile"><div class="k">β pasar (IHSG)</div><div class="v" data-stat="betamkt">0,87</div><div class="s">t = <span data-stat="tmkt">9,3</span></div></div>
+  </div>
+
+  <p class="narr">Bagian ini melengkapi <b>Investment Risk</b> laporan dengan pemodelan risiko empiris yang belum tersedia pada draf.
+  Seluruh angka dihitung dari <b>data pasar riil</b> (harga harian AMRT, IHSG, dan USD/IDR selama 10 tahun, sumber Yahoo Finance)
+  menggunakan <b>GARCH(1,1)-t</b>, regresi <b>OLS Newey-West (HAC)</b>, dan <b>simulasi Monte Carlo</b>.
+  Dua risiko yang ditonjolkan adalah <b>risiko makro</b> (rupiah, suku bunga, konsumsi) dan <b>Kopdes Merah Putih</b>.
+  Setiap grafik dapat diubah ukurannya (tarik sudut kanan-bawah atau pakai preset) dan diekspor ke PNG untuk disisipkan ke slide.</p>
+
+  <!-- risk thesis R1-R5 -->
+  <div class="risks">
+    <p><b>R1: Perlambatan SSSG struktural.</b> Seiring jaringan matang, pertumbuhan makin bergantung pada penambahan gerai ketimbang produktivitas gerai lama, sementara trade-down konsumen dan migrasi non-food ke e-commerce menahan SSSG. Bila pendapatan hanya mengikuti laju ekspansi, pasar merevisi ekspektasi pertumbuhan jangka panjang dan memicu de-rating multiple. Ini risiko paling material dan menjadi alasan utama kami mempertahankan SELL.</p>
+    <p><b>R2: Cost-push inflation.</b> Margin bersih ~2-3% membuat laba sangat sensitif terhadap biaya tenaga kerja, distribusi, sewa, dan energi. Perbaikan margin FY2025 belum tentu berlanjut bila kenaikan biaya melampaui penjualan dan tidak dapat diteruskan ke konsumen. Operating leverage yang berbalik memperbesar downside, konsisten dengan SELL.</p>
+    <p><b>R3: Penurunan ROIC & kualitas FCF.</b> Ekspansi gerai baru berisiko menghasilkan incremental return di bawah biaya modal saat produktivitas turun dan kebutuhan modal kerja naik. ROIC yang meluncur dari ~25% menuju single-digit menandai pertumbuhan yang menghancurkan nilai. Selama ROIC belum pulih di atas WACC, valuasi sulit dibenarkan dan kami tetap SELL.</p>
+    <p><b>R4: Risiko makro.</b> Beta pasar 0,87 membuat AMRT memperbesar guncangan IHSG, sementara beta rupiah mingguan -0,81 mengekspos saham pada pelemahan rupiah (~Rp17.900) dan suku bunga tinggi. Skenario stres severe menekan harga ke sekitar Rp839. Tekanan makro ini menambah bobot pada rekomendasi SELL.</p>
+    <p><b>R5: Kopdes Merah Putih.</b> Rollout hingga 80.000 koperasi desa bertoko sembako membagi trafik rural AMRT; pada target 40.000 unit 2026 gerusan pendapatan ~1,5% dengan dampak TP ~-Rp109 (median Monte Carlo -Rp98). Material sebagai headwind struktural pada periode pengembalian gerai ekspansi. Menambah, bukan mengurangi, argumen SELL.</p>
+  </div>
+
+  <!-- hero price context -->
+  <div class="card">
+    <div class="chart-wrap" data-chart="priceCtx" style="width:100%;height:340px"><div class="chart"></div></div>
+    <div class="cap"><b>Figur konteks.</b> AMRT terkoreksi ~46% dari puncak 52 minggu (Rp2.490) dan mencatat drawdown puncak-ke-lembah <b>-67%</b> (Mei 2026),
+    melemah lebih dalam dari IHSG. Koreksi inilah, bukan sekadar valuasi, yang membentuk profil risiko di bawah.</div>
+  </div>
+
+  <!-- ===== FIG 1 ===== -->
+  <section class="fig" id="f1">
+    <span class="tag-fig">Figur IR-3</span>
+    <div class="kicker">Empiris · Volatilitas & Value-at-Risk</div>
+    <h2>Volatilitas tinggi dan return berekor tebal</h2>
+    <p class="lede">GARCH(1,1)-t pada 10 tahun return harian, dengan VaR/CVaR multi-metode.</p>
+    <p class="narr">Volatilitas AMRT jauh di atas emiten konsumen defensif pada umumnya. Volatilitas <b>realized</b> 1 tahun mencapai
+    <b data-stat="vol1y">48,9%</b> dan 3 bulan <b data-stat="vol3m">67,7%</b>, kira-kira dua kali lipat rata-rata sektor consumer staples.
+    Model GARCH menunjukkan volatilitas kondisional saat ini <b data-stat="condvol">44,4%</b> dengan persistensi mendekati satu,
+    sehingga guncangan volatilitas bersifat hampir permanen. Distribusi return berekor tebal: Student-t terfit pada derajat kebebasan rendah
+    dengan excess kurtosis <b data-stat="kurt">tinggi</b>. VaR harian 99% (Cornish-Fisher, terkoreksi skewness dan kurtosis) sekitar
+    <b data-stat="var99h">6,8%</b>, dan pada 1% hari terburuk kerugian rata-rata (CVaR) mendekati <b data-stat="cvar99">8%</b>.</p>
+    <div class="grid2">
+      <div class="card"><div class="chart-wrap" data-chart="condVol"><div class="chart"></div></div>
+        <div class="cap">Volatilitas kondisional GARCH vs realized 63 hari, tahunan. Garis merah = jangkar jangka panjang (~45%).</div></div>
+      <div class="card"><div class="chart-wrap" data-chart="retHist"><div class="chart"></div></div>
+        <div class="cap">Ekor kiri lebih tebal dari Normal. Penanda merah = VaR 95% dan 99% harian (historis).</div></div>
+    </div>
+    <div data-table="var"></div>
+    <div class="rail">
+      <div class="tile"><div class="k">Skewness</div><div class="v" data-stat="skew">-</div></div>
+      <div class="tile"><div class="k">Excess kurtosis</div><div class="v" data-stat="kurt">-</div></div>
+      <div class="tile"><div class="k">VaR95 · CF</div><div class="v neg" data-stat="var95cf">-</div></div>
+      <div class="tile"><div class="k">VaR95 · GARCH-t</div><div class="v neg" data-stat="var95g">-</div></div>
+      <div class="tile"><div class="k">Drawdown kini</div><div class="v neg" data-stat="dd52">-</div><div class="s">vs 52-mgg high</div></div>
+    </div>
+  </section>
+
+  <!-- ===== FIG 2 ===== -->
+  <section class="fig" id="f2">
+    <span class="tag-fig">Figur IR-7 · Analisis Skenario Stres Makro</span>
+    <div class="kicker">R4 · Risiko Makro</div>
+    <h2>Beta pasar tinggi, transmisi rupiah muncul mingguan</h2>
+    <p class="lede">Regresi faktor (OLS Newey-West) dan skenario stres harga market-implied 12 bulan.</p>
+    <p class="narr">Saluran risiko makro AMRT bekerja terutama lewat <b>beta pasar</b>. Beta terhadap IHSG <b data-stat="betamkt">0,87</b>
+    (t=<span data-stat="tmkt">9,3</span>), lebih tinggi dari peer MIDI (0,75) dan ACES (0,70): saham ini <b>memperbesar</b>, bukan meredam,
+    guncangan pasar. Beta terhadap USD/IDR tidak signifikan pada frekuensi harian, tetapi pada frekuensi <b>mingguan</b> menjadi
+    <b data-stat="betafx">-0,81</b> (t=<span data-stat="tfx">-2,1</span>): pelemahan rupiah 1% berasosiasi dengan penurunan return
+    mingguan AMRT sekitar 0,8%. Ini konsisten dengan tekanan biaya impor, daya beli, dan sentimen emiten konsumsi ketika rupiah melemah
+    ke ~Rp17.900 dan BI rate tetap tinggi. Skenario stres memetakan harga <b>market-implied</b>: pada skenario <b>Severe</b>
+    (IHSG -26%, rupiah ke ~Rp20.200, BI +100bp) harga tertekan ke sekitar <b>Rp839 (-37%)</b>.</p>
+    <div class="grid2">
+      <div class="card"><div class="chart-wrap" data-chart="betaBar"><div class="chart"></div></div>
+        <div class="cap">Beta empiris dengan standard error Newey-West. Batang merah = beta USD/IDR mingguan (arah negatif).</div></div>
+      <div class="card"><div class="chart-wrap" data-chart="macroStress"><div class="chart"></div></div>
+        <div class="cap">Harga market-implied per skenario = β pasar × guncangan IHSG + overlay de-rating fundamental (rupiah/suku bunga/konsumsi).</div></div>
+    </div>
+  </section>
+
+  <!-- ===== FIG 3 ===== -->
+  <section class="fig" id="f3">
+    <span class="tag-fig">Figur IR-5 · Kopdes Merah Putih</span>
+    <div class="kicker">R5 · Risiko Kebijakan</div>
+    <h2>Kopdes Merah Putih membagi trafik rural</h2>
+    <p class="lede">Model kanibalisasi berbasis variabel + Monte Carlo atas parameter tak pasti.</p>
+    <p class="narr">Program <b>Koperasi Desa Merah Putih</b> menargetkan hingga <b>80.000 unit</b> dengan toko sembako, pergudangan, dan
+    logistik desa; 1.061 unit sudah beroperasi dan 40.000 ditargetkan pada 2026. Kami memodelkan kanibalisasi sebagai fungsi eksposur
+    gerai rural AMRT (~40% dari 24.434 gerai), probabilitas overlap dengan Kopdes (naik seiring rollout), pangsa produk makanan
+    (70,7%, yang addressable oleh sembako Kopdes), dan tingkat diversi trafik per gerai overlap. Pada target 2026 (40.000 unit) dengan
+    diversi 10%, pendapatan tergerus <b>~1,5%</b> dan target price turun <b>~Rp109</b>. Simulasi Monte Carlo atas parameter tak pasti
+    memberi median dampak TP <b data-stat="ktp">-Rp98</b> (P5 <b data-stat="ktp5">-Rp185</b>), dengan median gerusan pendapatan
+    <b data-stat="kdrag">1,4%</b>. Material namun belum katastrofik, dan menjadi headwind struktural pada periode pengembalian gerai baru.</p>
+    <div class="grid2">
+      <div class="card"><div class="chart-wrap" data-chart="kopdesGrid"><div class="chart"></div></div>
+        <div class="cap">Grid rollout unit × diversi trafik. Nilai atas = % pendapatan hilang, bawah = dampak TP (Rp).</div></div>
+      <div class="card"><div class="chart-wrap" data-chart="kopdesMC"><div class="chart"></div></div>
+        <div class="cap">Sebaran dampak TP dari 60.000 simulasi; parameter exposure, overlap, dan diversi diacak (distribusi triangular).</div></div>
+    </div>
+  </section>
+
+  <!-- ===== FIG 4 ===== -->
+  <section class="fig" id="f4">
+    <span class="tag-fig">Figur IR-6 · Monte Carlo</span>
+    <div class="kicker">Statistik · Variance-adjusted Monte Carlo</div>
+    <h2>Sebaran harga 12 bulan: cone yang lebar</h2>
+    <p class="lede">Volatilitas dinamis GARCH (variance-targeted) + inovasi Student-t berekor tebal, 40.000 lintasan.</p>
+    <p class="narr">Simulasi memproyeksikan sebaran harga 12 bulan dengan <b>volatilitas dinamis GARCH</b> (variance-targeted ke ~45%) dan
+    <b>inovasi Student-t</b>. Drift dinolkan agar figur mengisolasi risiko volatilitas, bukan pandangan arah. Dari 40.000 lintasan:
+    median <b data-stat="mcmed">Rp1.337</b>, P5 <b data-stat="mcp5">Rp736</b>, P95 <b data-stat="mcp95">Rp2.422</b>.
+    Probabilitas harga berakhir di bawah TP base (Rp1.152) sebesar <b data-stat="pbelow">32%</b>, probabilitas rugi
+    <b data-stat="ploss">50%</b>, dan probabilitas rugi lebih dari 20% sebesar <b data-stat="ploss20">25%</b>. VaR 1 tahun 95% mencapai
+    <b data-stat="var1y">44,9%</b> dan CVaR <b data-stat="cvar1y">56,5%</b>: konsekuensi langsung dari volatilitas ~45%.
+    Cone yang lebar menegaskan risiko dua arah yang besar, terlepas dari valuasi.</p>
+    <div class="grid2">
+      <div class="card"><div class="chart-wrap" data-chart="priceFan" style="width:100%;height:380px"><div class="chart"></div></div>
+        <div class="cap">Fan chart persentil 5-95%. Garis referensi: harga kini, worst/base/best target price.</div></div>
+      <div class="card"><div class="chart-wrap" data-chart="termHist"><div class="chart"></div></div>
+        <div class="cap">Distribusi harga terminal. Merah = di bawah worst case; biru = di atas harga kini.</div></div>
+    </div>
+    <div class="rail">
+      <div class="tile"><div class="k">Median 12bln</div><div class="v" data-stat="mcmed">-</div></div>
+      <div class="tile"><div class="k">P5 (5%)</div><div class="v neg" data-stat="mcp5">-</div></div>
+      <div class="tile"><div class="k">P95 (95%)</div><div class="v pos" data-stat="mcp95">-</div></div>
+      <div class="tile"><div class="k">P(&lt; TP base)</div><div class="v neg" data-stat="pbelow">-</div></div>
+      <div class="tile"><div class="k">P(rugi)</div><div class="v neg" data-stat="ploss">-</div></div>
+      <div class="tile"><div class="k">CVaR 1thn</div><div class="v neg" data-stat="cvar1y">-</div></div>
+    </div>
+  </section>
+
+  <!-- ===== FIG 5 ===== -->
+  <section class="fig" id="f5">
+    <span class="tag-fig">Figur IR-4 · Sensitivitas</span>
+    <div class="kicker">R1 · R2 · Risiko Valuasi</div>
+    <h2>Margin dan SSSG adalah tuas paling sensitif</h2>
+    <p class="lede">Tornado driver valuasi dan tabel dua arah WACC × terminal growth.</p>
+    <p class="narr">Tornado menunjukkan target price paling sensitif terhadap <b>margin EBIT</b> (ayunan ~Rp272 per ±50bp),
+    lalu <b>SSSG/CAGR pendapatan</b> dan exit P/E. Ini menegaskan tesis R1 dan R2: pada margin bersih ~2-3%, operating leverage
+    berbalik cepat bila SSSG melemah atau biaya naik. Tabel dua arah DCF (WACC × terminal growth) memperlihatkan rentang nilai yang
+    lebar; pada WACC 13,5% dan g 2,0% nilai DCF turun jauh di bawah harga kini, sedangkan hanya kombinasi WACC rendah dan g tinggi yang
+    membenarkan harga saat ini.</p>
+    <div class="grid2">
+      <div class="card"><div class="chart-wrap" data-chart="tornado"><div class="chart"></div></div>
+        <div class="cap">ΔTarget price (Rp) dari base Rp1.152. Merah = downside, biru = upside per pergerakan driver.</div></div>
+      <div class="card">
+        <div style="font-weight:700;color:var(--navy);font-family:var(--serif);font-size:15px;margin-bottom:4px">Tabel dua arah DCF · nilai (Rp)</div>
+        <div data-table="twoway"></div>
+        <div class="cap">Baris = WACC, kolom = terminal growth. Merah = nilai rendah, biru = nilai tinggi. Base DCF ≈ Rp1.229.</div></div>
+    </div>
+  </section>
+
+  <!-- ===== FIG 6 ===== -->
+  <section class="fig" id="f6">
+    <span class="tag-fig">Figur IR-2 · Matriks Risiko</span>
+    <div class="kicker">Sintesis · R1 hingga R5</div>
+    <h2>Matriks risiko AMRT</h2>
+    <p class="lede">Likelihood × Severity, menggantikan matriks MEDC yang keliru pada draf.</p>
+    <p class="narr">Matriks menyintesis lima risiko utama. <b>R1</b> (perlambatan SSSG struktural menuju de-rating) dan <b>R4</b>
+    (makro: rupiah, suku bunga, konsumsi) menempati kuadran likelihood-severity tertinggi, sejalan dengan penilaian tim bahwa
+    <b>de-rating multiple</b> adalah risiko paling material terhadap valuasi AMRT. <b>R5</b> (Kopdes) berkembang dari likelihood rendah
+    menjadi menengah seiring rollout menuju 40.000 hingga 80.000 unit.</p>
+    <div class="grid2">
+      <div class="card"><div class="chart-wrap" data-chart="riskMatrix"><div class="chart"></div></div>
+        <div class="cap">Ukuran gelembung = materialitas (likelihood × severity). Area merah = kuadran risiko tertinggi.</div></div>
+      <div class="card"><div style="font-weight:700;color:var(--navy);font-family:var(--serif);font-size:15px;margin-bottom:6px">Register risiko</div>
+        <div data-table="riskreg"></div>
+        <div class="cap">R1-R3 mengikuti teks Investment Risk laporan; R4-R5 adalah tambahan pemodelan empiris ini.</div></div>
+    </div>
+  </section>
+</div>
+
+<footer><div class="wrap">
+  <div class="cols">
+    <div><h4>Data & metode</h4>
+      <b>Data:</b> harga harian AMRT.JK, ^JKSE (IHSG), USD/IDR, MIDI.JK, ACES.JK, 10 tahun (Yahoo Finance).<br/>
+      <b>Volatilitas & VaR:</b> GARCH(1,1) dengan inovasi Student-t; VaR historis, parametrik Normal, Cornish-Fisher, dan GARCH-t; CVaR/Expected Shortfall.<br/>
+      <b>Beta:</b> OLS dengan standard error Newey-West (HAC), sampel ~3 tahun.</div>
+    <div><h4>Model risiko</h4>
+      <b>Skenario stres:</b> harga market-implied = beta pasar × guncangan indeks + overlay de-rating fundamental.<br/>
+      <b>Kopdes:</b> kanibalisasi = eksposur rural × overlap × pangsa makanan × diversi; Monte Carlo triangular 60k iterasi.<br/>
+      <b>Monte Carlo harga:</b> variance-targeted GARCH-t, drift dinolkan, 40k lintasan, horizon 252 hari.</div>
+    <div><h4>Catatan</h4>
+      Valuasi (worst Rp994 / base Rp1.152 / best Rp1.368) berasal dari dashboard valuasi tim (DCF, DDM, EV/Store, P/E).
+      Angka volatilitas mencerminkan rezim koreksi 2024-2026; volatilitas through-cycle sebelum koreksi lebih rendah (~32%).
+      Beberapa parameter Kopdes bersifat estimasi ahli karena belum ada data deret waktu.</div>
+  </div>
+  <div class="disc"><b>Disclaimer.</b> Dokumen riset akademik (Renaissance Whales · Equity Research Competition) untuk tujuan edukasi, bukan ajakan
+  membeli atau menjual. Kinerja masa lalu tidak menjamin hasil masa depan. Penulis: James Maitri Wijaya, Satya Damba Pramudita, Kenneth Hendra.</div>
+</div></footer>
+
+<script src="vendor/echarts.min.js"></script>
+<script src="risk_data.js"></script>
+<script src="theme.js"></script>
+<script src="charts.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
